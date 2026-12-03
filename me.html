@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Account - SCHWEP</title>
+
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#eab308">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="icon" type="image/jpeg" href="sch12.jpg">
+  <link rel="apple-touch-icon" href="sch12.jpg">
+
+  <script>
+    // 1-Hour Inactivity Auto-Logout Mechanism for Users
+    let userInactivityTimer;
+    const USER_INACTIVITY_TIMEOUT = 60 * 60 * 1000; // 1 hour in milliseconds
+
+    function logoutUserSession() {
+      localStorage.removeItem('token');
+      localStorage.removeItem('userToken');
+      localStorage.removeItem('userBankCard');
+      alert('Session expired due to 1 hour of inactivity.');
+      window.location.href = 'login.html';
+    }
+
+    function resetUserInactivityTimer() {
+      clearTimeout(userInactivityTimer);
+      userInactivityTimer = setTimeout(logoutUserSession, USER_INACTIVITY_TIMEOUT);
+    }
+
+    window.onload = resetUserInactivityTimer;
+    document.onmousemove = resetUserInactivityTimer;
+    document.onkeypress = resetUserInactivityTimer;
+    document.onclick = resetUserInactivityTimer;
+    document.onscroll = resetUserInactivityTimer;
+  </script>
+
+  <!-- Font Awesome for Bottom Nav Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      width: 100%;
+      overflow-x: clip;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+      padding-bottom: 80px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      overflow-x: clip;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 480px;
+      position: relative;
+      background-color: #f8fafc;
+      min-height: 100vh;
+      box-shadow: 0 0 24px rgba(15, 23, 42, 0.06);
+      overflow-x: clip;
+    }
+
+    /* 1. Header Area - SCHWEP Yellow */
+    .header-panel {
+      background: linear-gradient(135deg, #facc15 0%, #eab308 100%);
+      padding: 22px 16px 68px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: relative;
+    }
+
+    .user-profile {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .avatar-wrapper {
+      position: relative;
+      cursor: pointer;
+    }
+
+    .avatar {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      object-fit: cover;
+      background-color: #fefce8;
+      box-shadow: 0 0 0 2px #0f172a, 0 4px 10px rgba(15, 23, 42, 0.2);
+      transition: transform 0.2s;
+    }
+
+    .avatar-wrapper:hover .avatar {
+      transform: scale(1.05);
+    }
+
+    .edit-badge {
+      position: absolute;
+      bottom: 0;
+      right: 0;
+      background: #0f172a;
+      color: #facc15;
+      font-size: 9px;
+      font-weight: 800;
+      padding: 3px 4px;
+      border-radius: 50%;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.25);
+    }
+
+    .user-name {
+      color: #0f172a;
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.2px;
+    }
+
+    .vip-tag {
+      background: #0f172a;
+      color: #facc15;
+      font-size: 12px;
+      font-weight: 800;
+      font-style: italic;
+      padding: 4px 13px;
+      border-radius: 20px;
+      box-shadow: 0 3px 8px rgba(15, 23, 42, 0.22);
+    }
+
+    /* 2. Dashboard Grid Card */
+    .dashboard-card {
+      background: #ffffff;
+      width: calc(100% - 32px);
+      margin: -46px auto 14px auto;
+      border-radius: 16px;
+      padding: 20px 14px;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
+      position: relative;
+      z-index: 10;
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      row-gap: 20px;
+      column-gap: 12px;
+    }
+
+    .metric-box {
+      text-align: center;
+    }
+
+    .metric-val {
+      font-size: 18px;
+      font-weight: 800;
+      color: #0f172a;
+      margin-bottom: 3px;
+    }
+
+    .metric-label {
+      font-size: 12px;
+      color: #64748b;
+      font-weight: 500;
+    }
+
+    /* 3. Navigation List Groups (Borderless) */
+    .list-group {
+      background: #ffffff;
+      width: calc(100% - 32px);
+      margin: 0 auto 12px auto;
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.04);
+    }
+
+    .list-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 16px;
+      cursor: pointer;
+      text-decoration: none;
+      color: #0f172a;
+      transition: background-color 0.15s ease;
+    }
+
+    .list-item:hover {
+      background-color: #fefce8;
+    }
+
+    .item-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .item-icon-img {
+      width: 22px;
+      height: 22px;
+      object-fit: contain;
+      filter: brightness(0) saturate(100%) invert(42%) sepia(96%) saturate(1332%) hue-rotate(15deg) brightness(94%) contrast(101%);
+    }
+
+    .wa-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #16b826;
+      flex-shrink: 0;
+    }
+
+    .item-title {
+      font-size: 14px;
+      color: #1e293b;
+      font-weight: 600;
+    }
+
+    .chevron {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-top: 2px solid #cbd5e1;
+      border-right: 2px solid #cbd5e1;
+      transform: rotate(45deg);
+      margin-right: 4px;
+    }
+
+    /* AVATAR MODAL PICKER */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(15, 23, 42, 0.65);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 2000;
+      padding: 16px;
+    }
+
+    .modal-content {
+      background: #ffffff;
+      width: 100%;
+      max-width: 420px;
+      border-radius: 16px;
+      padding: 20px;
+      max-height: 85vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.25);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 15px;
+    }
+
+    .modal-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    .close-modal {
+      background: none;
+      border: none;
+      font-size: 22px;
+      cursor: pointer;
+      color: #64748b;
+    }
+
+    .avatar-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      overflow-y: auto;
+      padding: 4px;
+      max-height: 55vh;
+    }
+
+    .avatar-option {
+      width: 100%;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      object-fit: cover;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .avatar-option:hover, .avatar-option.selected {
+      box-shadow: 0 0 0 3px #eab308;
+      transform: scale(1.06);
+    }
+
+    /* BOTTOM NAVIGATION BAR */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      margin: 0 auto;
+      transform: none;
+      width: 100%;
+      max-width: 480px;
+      background: #ffffff;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      padding: 8px 0 6px 0;
+      box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.06);
+      z-index: 1000;
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      color: #718096;
+      font-size: 11px;
+      flex: 1;
+    }
+
+    .nav-item i {
+      font-size: 18px;
+      margin-bottom: 3px;
+    }
+
+    .nav-item.active {
+      color: #ca8a04;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-container">
+    <!-- 1. Header -->
+    <div class="header-panel">
+      <div class="user-profile">
+        <div class="avatar-wrapper" onclick="openAvatarModal()" title="Change Avatar">
+          <img id="display-avatar" src="sch12.jpg" class="avatar" alt="Avatar">
+          <div class="edit-badge"><i class="fa-solid fa-pen"></i></div>
+        </div>
+        <span id="display-phone" class="user-name"></span>
+      </div>
+      <span id="display-vip" class="vip-tag"></span>
+    </div>
+
+    <!-- 2. Dashboard Card -->
+    <div class="dashboard-card">
+      <div class="metrics-grid">
+        <div class="metric-box">
+          <div id="val-balance" class="metric-val">0.00</div>
+          <div class="metric-label">Balance</div>
+        </div>
+        <div class="metric-box">
+          <div id="val-yesterday" class="metric-val">0.00</div>
+          <div class="metric-label">Yesterday's earnings</div>
+        </div>
+        <div class="metric-box">
+          <div id="val-investment" class="metric-val">0.00</div>
+          <div class="metric-label">Investment benefits</div>
+        </div>
+        <div class="metric-box">
+          <div id="val-today" class="metric-val">0.00</div>
+          <div class="metric-label">Today's earnings</div>
+        </div>
+        <div class="metric-box">
+          <div id="val-team" class="metric-val">0.00</div>
+          <div class="metric-label">Team benefits</div>
+        </div>
+        <div class="metric-box">
+          <div id="val-week" class="metric-val">0.00</div>
+          <div class="metric-label">This week's earnings</div>
+        </div>
+        <div class="metric-box">
+          <div id="val-referral" class="metric-val">0.00</div>
+          <div class="metric-label">Referral rebate</div>
+        </div>
+        <div class="metric-box">
+          <div id="val-month" class="metric-val">0.00</div>
+          <div class="metric-label">This month's earnings</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. Records Group -->
+    <div class="list-group">
+      <a href="accounting.html" class="list-item">
+        <div class="item-left">
+          <img src="https://cdn-icons-png.flaticon.com/512/1052/1052858.png" alt="Accounting" class="item-icon-img">
+          <span class="item-title">Accounting records</span>
+        </div>
+        <span class="chevron"></span>
+      </a>
+      <a href="recrec.html" class="list-item">
+        <div class="item-left">
+          <img src="https://cdn-icons-png.flaticon.com/512/214/214362.png" alt="Recharge" class="item-icon-img">
+          <span class="item-title">Recharge records</span>
+        </div>
+        <span class="chevron"></span>
+      </a>
+      <a href="wrec.html" class="list-item">
+        <div class="item-left">
+          <img src="https://cdn-icons-png.flaticon.com/512/1682/1682308.png" alt="Withdrawal" class="item-icon-img">
+          <span class="item-title">Withdrawal record</span>
+        </div>
+        <span class="chevron"></span>
+      </a>
+    </div>
+
+    <!-- 4. Account Settings Group -->
+    <div class="list-group">
+      <a href="bankcard.html" class="list-item">
+        <div class="item-left">
+          <img src="https://cdn-icons-png.flaticon.com/512/633/633619.png" alt="Payout Account" class="item-icon-img">
+          <span class="item-title">Bank Card</span>
+        </div>
+        <span class="chevron"></span>
+      </a>
+      <a href="raffle.html" class="list-item">
+        <div class="item-left">
+          <img src="https://cdn-icons-png.flaticon.com/512/2953/2953361.png" alt="Lucky Wheel" class="item-icon-img">
+          <span class="item-title">Lucky Wheel</span>
+        </div>
+        <span class="chevron"></span>
+      </a>
+      <a
+        href="https://chat.whatsapp.com/Fd8GBXNoqoD4tfMWdeuePy?s=cl&p=i&mlu=4&ilr=4&iam=2"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="list-item"
+      >
+        <div class="item-left">
+          <span class="wa-badge" aria-hidden="true">
+            <svg viewBox="0 0 64 64" width="14" height="14">
+              <path
+                d="M32 10C19.85 10 10 19.72 10 31.7c0 4.18 1.2 8.23 3.46 11.72L10.5 53.5l10.37-2.9A22.2 22.2 0 0 0 32 53.4c12.15 0 22-9.72 22-21.7S44.15 10 32 10z"
+                fill="none"
+                stroke="#ffffff"
+                stroke-width="4"
+                stroke-linejoin="round"
+              />
+              <path
+                fill="#ffffff"
+                d="M42.8 36.9c-.55-.28-3.25-1.6-3.75-1.78-.5-.18-.87-.28-1.24.28-.37.55-1.43 1.78-1.75 2.15-.32.37-.65.41-1.2.14-.55-.28-2.32-.85-4.42-2.72-1.63-1.45-2.74-3.25-3.06-3.8-.32-.55-.03-.85.24-1.12.25-.25.55-.65.83-.97.28-.32.37-.55.55-.92.18-.37.09-.69-.05-.97-.14-.28-1.24-2.98-1.7-4.08-.45-1.07-.9-.92-1.24-.94h-1.06c-.37 0-.97.14-1.47.69-.5.55-1.93 1.88-1.93 4.58s1.98 5.32 2.25 5.69c.28.37 3.89 5.94 9.43 8.33 1.32.57 2.35.91 3.15 1.16 1.32.42 2.53.36 3.48.22 1.06-.16 3.25-1.33 3.71-2.61.46-1.29.46-2.39.32-2.61-.14-.23-.5-.37-1.06-.65z"
+              />
+            </svg>
+          </span>
+          <span class="item-title">WhatsApp Community</span>
+        </div>
+        <span class="chevron"></span>
+      </a>
+    </div>
+
+    <!-- 5. Main Actions Group -->
+    <div class="list-group">
+      <a href="profit.html" class="list-item">
+        <div class="item-left">
+          <img src="https://cdn-icons-png.flaticon.com/512/4285/4285670.png" alt="Profit" class="item-icon-img">
+          <span class="item-title">Profit</span>
+        </div>
+        <span class="chevron"></span>
+      </a>
+      <a href="fund passwd.html" class="list-item">
+        <div class="item-left">
+          <img src="https://cdn-icons-png.flaticon.com/512/3064/3064155.png" alt="Fund Password" class="item-icon-img">
+          <span class="item-title">Fund Password</span>
+        </div>
+        <span class="chevron"></span>
+      </a>
+      <a href="invite.html" class="list-item">
+        <div class="item-left">
+          <img src="https://cdn-icons-png.flaticon.com/512/3126/3126647.png" alt="Invite" class="item-icon-img">
+          <span class="item-title">Invite friends</span>
+        </div>
+        <span class="chevron"></span>
+      </a>
+      <a href="change passwd.html" class="list-item">
+        <div class="item-left">
+          <img src="https://cdn-icons-png.flaticon.com/512/2889/2889676.png" alt="Account Password" class="item-icon-img">
+          <span class="item-title">My Account</span>
+        </div>
+        <span class="chevron"></span>
+      </a>
+      <a href="about.html" class="list-item">
+        <div class="item-left">
+          <img src="https://cdn-icons-png.flaticon.com/512/471/471662.png" alt="About" class="item-icon-img">
+          <span class="item-title">About us</span>
+        </div>
+        <span class="chevron"></span>
+      </a>
+      <a href="javascript:void(0)" onclick="handleLogout()" class="list-item">
+        <div class="item-left">
+          <img src="https://cdn-icons-png.flaticon.com/512/1286/1286853.png" alt="Log Out" class="item-icon-img">
+          <span class="item-title" style="color: #ef4444; font-weight: 700;">Log Out</span>
+        </div>
+        <span class="chevron"></span>
+      </a>
+    </div>
+
+    <!-- 6. Bottom Navigation Bar -->
+    <div class="bottom-nav">
+      <a href="home.html" class="nav-item">
+        <i class="fa-solid fa-house"></i>
+        <span>Home</span>
+      </a>
+      <a href="invite.html" class="nav-item">
+        <i class="fa-solid fa-user-group"></i>
+        <span>Team</span>
+      </a>
+      <a href="device.html" class="nav-item">
+        <i class="fa-solid fa-headset"></i>
+        <span>Device</span>
+      </a>
+      <a href="profit.html" class="nav-item">
+        <i class="fa-solid fa-chart-column"></i>
+        <span>Profit</span>
+      </a>
+      <a href="me.html" class="nav-item active">
+        <i class="fa-solid fa-user"></i>
+        <span>My</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- AVATAR SELECTION MODAL -->
+  <div id="avatarModal" class="modal-overlay">
+    <div class="modal-content">
+      <div class="modal-header">
+        <span class="modal-title">Choose your Avatar</span>
+        <button type="button" class="close-modal" onclick="closeAvatarModal()">×</button>
+      </div>
+      <div class="avatar-grid" id="avatarGridContainer"></div>
+    </div>
+  </div>
+
+  <script src="config.js"></script>
+  <script src="toast.js"></script>
+
+  <script>
+    const AVATAR_OPTIONS = [
+      'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150',
+      'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150',
+      'https://images.unsplash.com/photo-1570295999919-56ceb5ecca61?w=150',
+      'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150',
+      'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=150',
+      'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150',
+      'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150',
+      'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150'
+    ];
+
+    let currentUserAvatar = null;
+    let cachedProfile = null;
+    let cachedSummary = null;
+    let fetchCounter = 0;
+
+    function getBaseUrl() {
+      if (typeof API_BASE_URL !== 'undefined' && API_BASE_URL) return API_BASE_URL;
+      return (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
+        ? 'http://localhost:8080'
+        : 'https://schwep-back-production.up.railway.app';
+    }
+
+    function getAuthToken() {
+      return localStorage.getItem('userToken') || localStorage.getItem('token');
+    }
+
+    function applyAvatarToDom(avatarUrl) {
+      currentUserAvatar = avatarUrl || null;
+      const avatarEl = document.getElementById('display-avatar');
+      if (!avatarEl) return;
+
+      if (currentUserAvatar) {
+        avatarEl.src = currentUserAvatar;
+      } else {
+        avatarEl.removeAttribute('src');
+      }
+      buildAvatarGrid(currentUserAvatar);
+    }
+
+    function renderProfileData(p) {
+      if (!p || typeof p !== 'object') return;
+
+      const phoneEl = document.getElementById('display-phone');
+      const identifier = p.phone ?? p.username ?? p.account_number ?? p.email;
+      if (phoneEl && identifier !== undefined && identifier !== null) {
+        phoneEl.textContent = String(identifier);
+      }
+
+      if (Object.prototype.hasOwnProperty.call(p, 'avatar')) {
+        applyAvatarToDom(p.avatar);
+      }
+
+      const vipEl = document.getElementById('display-vip');
+      const liveVipLevel = p.vipLevel ?? p.vip_level;
+      if (vipEl && liveVipLevel !== undefined && liveVipLevel !== null) {
+        vipEl.textContent = `LV ${liveVipLevel}`;
+      }
+    }
+
+    function renderSummaryData(payload) {
+      if (!payload || typeof payload !== 'object') return;
+
+      setMetricValue('val-balance', payload.balance, 2);
+      setMetricValue('val-yesterday', payload.yesterdayEarnings, 2);
+      setMetricValue('val-investment', payload.investmentBenefits, 2);
+      setMetricValue('val-today', payload.todayEarnings, 2);
+      setMetricValue('val-team', payload.teamBenefits, 2);
+      setMetricValue('val-week', payload.thisWeekEarnings, 2);
+      setMetricValue('val-referral', payload.referralRebate, 2);
+      setMetricValue('val-month', payload.thisMonthEarnings, 2);
+    }
+
+    function buildAvatarGrid(selectedAvatar) {
+      const container = document.getElementById('avatarGridContainer');
+      if (!container) return;
+      container.innerHTML = '';
+
+      AVATAR_OPTIONS.forEach(avatarSrc => {
+        const img = document.createElement('img');
+        img.src = avatarSrc;
+        img.className = `avatar-option ${selectedAvatar === avatarSrc ? 'selected' : ''}`;
+        img.onclick = () => selectNewAvatar(avatarSrc);
+        container.appendChild(img);
+      });
+    }
+
+    function openAvatarModal() {
+      buildAvatarGrid(currentUserAvatar);
+      const modal = document.getElementById('avatarModal');
+      if (modal) modal.style.display = 'flex';
+    }
+
+    function closeAvatarModal() {
+      const modal = document.getElementById('avatarModal');
+      if (modal) modal.style.display = 'none';
+    }
+
+    async function selectNewAvatar(avatarSrc) {
+      const token = getAuthToken();
+      const baseUrl = getBaseUrl();
+      if (!token) {
+        window.location.href = 'login.html';
+        return;
+      }
+
+      try {
+        const res = await fetch(`${baseUrl}/api/user/update-avatar`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify({ avatar: avatarSrc })
+        });
+
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+          if (typeof showToast === 'function') {
+            showToast(data.message || 'Failed to save avatar.', 'error');
+          }
+          return;
+        }
+
+        const savedAvatar = data.avatar;
+        if (cachedProfile) {
+          cachedProfile.avatar = savedAvatar;
+        }
+        applyAvatarToDom(savedAvatar);
+        closeAvatarModal();
+
+        if (typeof showToast === 'function') {
+          showToast(data.message || 'Avatar updated.', 'success');
+        }
+      } catch (err) {
+        console.error('Error updating avatar:', err);
+        if (typeof showToast === 'function') {
+          showToast('Network error updating avatar.', 'error');
+        }
+      }
+    }
+
+    async function fetchUserProfile(token) {
+      const currentFetchId = ++fetchCounter;
+      const headers = {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`
+      };
+      const baseUrl = getBaseUrl();
+
+      try {
+        const [profileRes, summaryRes] = await Promise.all([
+          fetch(`${baseUrl}/api/user/profile?_t=${Date.now()}`, { headers, cache: 'no-store' }),
+          fetch(`${baseUrl}/api/user/account-summary?_t=${Date.now()}`, { headers, cache: 'no-store' })
+        ]);
+
+        if (currentFetchId !== fetchCounter) return;
+
+        if (profileRes.status === 401 || summaryRes.status === 401) {
+          localStorage.removeItem('token');
+          localStorage.removeItem('userToken');
+          window.location.href = 'login.html';
+          return;
+        }
+
+        if (profileRes.ok) {
+          const profileData = await profileRes.json();
+          const p = profileData.data || profileData.user || profileData;
+          if (p && typeof p === 'object') {
+            cachedProfile = p;
+            renderProfileData(p);
+          }
+        }
+
+        if (summaryRes.ok) {
+          const summaryData = await summaryRes.json();
+          const payload = summaryData.data || summaryData;
+          if (payload && typeof payload === 'object') {
+            cachedSummary = payload;
+            renderSummaryData(payload);
+          }
+        }
+      } catch (err) {
+        console.error('Failed to load account data:', err);
+        if (currentFetchId === fetchCounter) {
+          renderProfileData(cachedProfile);
+          renderSummaryData(cachedSummary);
+        }
+      }
+    }
+
+    function setMetricValue(elementId, val, decimals = 2) {
+      const elem = document.getElementById(elementId);
+      if (!elem || val === undefined || val === null) return;
+      const num = Number(val);
+      elem.textContent = Number.isFinite(num) ? num.toFixed(decimals) : String(val);
+    }
+
+    function handleLogout() {
+      if (typeof showToast === 'function') {
+        showToast('Logging out...', 'info');
+      }
+      setTimeout(() => {
+        localStorage.clear();
+        window.location.href = 'login.html';
+      }, 500);
+    }
+
+    function syncAccountView() {
+      buildAvatarGrid(currentUserAvatar);
+      if (cachedProfile) {
+        renderProfileData(cachedProfile);
+      }
+      if (cachedSummary) {
+        renderSummaryData(cachedSummary);
+      }
+
+      const token = getAuthToken();
+      if (!token) {
+        window.location.href = 'login.html';
+        return;
+      }
+      fetchUserProfile(token);
+    }
+
+    function startSafeAutoSync(syncFn, intervalMs = 20000) {
+      let timerId = null;
+
+      function isUserBusy() {
+        const activeEl = document.activeElement;
+        const isTyping = activeEl && (
+          activeEl.tagName === 'INPUT' ||
+          activeEl.tagName === 'TEXTAREA' ||
+          activeEl.tagName === 'SELECT' ||
+          activeEl.isContentEditable
+        );
+        const modal = document.getElementById('avatarModal');
+        const hasOpenModal = Boolean(modal && modal.style.display === 'flex');
+        return Boolean(isTyping || hasOpenModal);
+      }
+
+      function stopTimer() {
+        if (timerId !== null) {
+          clearInterval(timerId);
+          timerId = null;
+        }
+      }
+
+      function startTimer() {
+        stopTimer();
+        if (document.visibilityState !== 'visible') return;
+        timerId = setInterval(() => {
+          if (document.visibilityState === 'visible' && !isUserBusy()) {
+            syncFn();
+          }
+        }, intervalMs);
+      }
+
+      startTimer();
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') {
+          syncFn();
+          startTimer();
+        } else {
+          stopTimer();
+        }
+      });
+    }
+
+    document.querySelectorAll('.bottom-nav .nav-item').forEach(link => {
+      link.addEventListener('click', () => {
+        const href = link.getAttribute('href');
+        if (href && window.location.pathname.endsWith(href)) {
+          syncAccountView();
+        }
+      });
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      syncAccountView();
+      startSafeAutoSync(() => {
+        const token = getAuthToken();
+        if (token) fetchUserProfile(token);
+      }, 20000);
+    });
+
+    window.addEventListener('pageshow', syncAccountView);
+  </script>
+  <script src="whatsapp-assistive.js"></script>
+</body>
+</html>
